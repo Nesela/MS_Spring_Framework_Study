@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" xmlns:th="http://www.thymeleaf.org">
+    <title>Title</title>
+</head>
+<body>
+
+    <p th:text="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm')}" >#dates objects</p>
+
+    <p th:text="${#numbers.formatInteger(3456.123456, 6)}">#numbers objects</p>
+
+    <p th:text="${#strings.toUpperCase('hello, thymeleaf!')}">#strings objects</p>
+
+    <a th:href="@{/}">index</a>
+
+</body>
+</html>
