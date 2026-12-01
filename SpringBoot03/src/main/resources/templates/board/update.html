@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+    <h1>Update</h1>
+
+    <form th:action="@{update}" method="post">
+        <input type="hidden" name="id" th:value="${dto.id}">
+        <table border="1" th:object="${dto}">
+            <tr>
+                <th>작성자</th>
+                <td><input type="text" name="writer" th:value="*{writer}" readonly></td>
+            </tr>
+            <tr>
+                <th>제목</th>
+                <td><input type="text" name="title" th:value="*{title}"></td>
+            </tr>
+            <tr>
+                <th>내용</th>
+                <td><textarea rows="10" cols="60" name="content">[[*{content}]]</textarea></td>
+            </tr>
+            <tr>
+                <td colspan="2" align="right">
+                    <input type="button" onclick="location.href=`list`" value="list">
+                    <input type="button" th:onclick="|location.href='detail?id=*{id}'|" value="detail">
+                    <input type="submit" value="update">
+                </td>
+            </tr>
+        </table>
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" xmlns:th="http://www.thymeleaf.org">
+    <title>Title</title>
+</head>
+<body>
+
+    <h1>List</h1>
+
+    <div>
+        <table border="1">
+               <col width="10">
+               <col width="50">
+               <col width="200">
+               <col width="50">
+
+        <tr>
+            <th>ID</th>
+            <th>Writer</th>
+            <th>Title</th>
+            <th>CreatedAt</th>
+        </tr>
+        <tr th:if="${list.size() == 0}">
+            <td colspan="4">----- 작성된 글이 존재하지 않습니다 -----</td>
+        </tr>
+        <tr th:unless="${list.size() ==0}" th:each="dto:${list}">
+            <th th:text="${dto.id}">ID</th>
+            <th th:text="${dto.writer}">Writer</th>
+            <td><a th:href="|@{/board/detail}?id=${dto.id}|" th:text="${dto.title}"></a></td>
+            <th th:text="${dto.createdAt}">CreatedAt</th>
+        </tr>
+        <tr>
+            <td colspan="4" align="right">
+                <input type="button" onclick="location.href=`insert`" value="insert">
+            </td>
+        </tr>
+        </table>
+    </div>
+
+</body>
+</html>
