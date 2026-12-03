@@ -17,10 +17,60 @@ public class JpaMain {
 
             saveData(manager);
             pagingExam(manager);
+            dtoExam(manager);
+            aggrExam(manager);
+            bulkUpdateExam(manager);
 
         } catch (Exception e) {
+            e.printStackTrace();
             log.error("jpa error", e);
         }
+    }
+
+    private static void bulkUpdateExam(EntityManager manager) {
+        manager.getTransaction().begin();
+
+        Member member = manager.find(Member.class, 1L);
+        IO.println("bulk 전 : " + member.getAge());
+
+        int result = manager.createQuery("UPDATE member05 m SET m.age = 40")
+                        .executeUpdate();
+
+        IO.println("exe ROWS : " + result);
+        manager.getTransaction().commit();
+
+        // jpql bulk update : 영속성 컨텍스트를 거치지 않고 db 에 update query 실행
+        member = manager.find(Member.class, 1L);
+        IO.println("bulk 후 : " + member.getAge());
+
+        manager.clear();
+        IO.println("clear 후 : " + member.getAge());
+
+        member = manager.find(Member.class, 1L);
+        IO.println("find 후 : " + member.getAge());
+    }
+
+    private static void aggrExam(EntityManager manager) {
+        manager.getTransaction().begin();
+
+        Double avg = manager.createQuery("SELECT AVG(m.age) FROM member05 m", Double.class)
+                        .getSingleResult();
+        IO.println("평균 나이 :" + avg);
+
+        manager.getTransaction().commit();
+    }
+
+    private static void dtoExam(EntityManager manager) {
+        manager.getTransaction().begin();
+
+        // jpql 에서 dto 객체 만들어서 리턴
+        List<MemberDto> memberDtoList = manager.createQuery("""
+                SELECT new MemberDto(m.name, t.name)
+                FROM member05  m JOIN m.team t
+                """, MemberDto.class)
+                .getResultList();
+
+        manager.getTransaction().commit();
     }
 
     private static void pagingExam(EntityManager manager) {
