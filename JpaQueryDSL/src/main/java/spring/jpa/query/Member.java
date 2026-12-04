@@ -16,6 +16,10 @@ public class Member {
     public Member() {
     }
 
+    public Member(String name) {
+        this.name = name;
+    }
+
     public Member(Team team) {
         this.team = team;
     }

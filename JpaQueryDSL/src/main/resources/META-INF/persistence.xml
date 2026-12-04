@@ -11,7 +11,7 @@
         <properties>
             <!-- Database connection settings -->
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.jdbc.Driver"/>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/jpa" />
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/querydsl?createDatabaseIfNotExist=true" />
             <property name="jakarta.persistence.jdbc.user" value="root" />
             <property name="jakarta.persistence.jdbc.password" value="3124" />
 
