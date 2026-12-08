@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Minimal Member System</title>
+    <style>
+        .hidden { display: none; }
+        section { margin-bottom: 20px; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+        input { margin-bottom: 5px; display: block; }
+    </style>
+</head>
+<body>
+
+<h1 id="welcomeMsg">Hello, Guest</h1>
+
+<div id="authGroup">
+    <section id="signupSection">
+        <h3>회원가입</h3>
+        <input type="text" id="username" placeholder="username">
+        <input type="password" id="password" placeholder="password">
+        <select id="role">
+            <option value="USER">USER</option>
+            <option value="MANAGER">MANAGER</option>
+            <option value="ADMIN">ADMIN</option>
+        </select>
+        <button onclick="handleSignup()">회원가입</button>
+        <button onclick="toggleForm(true)">로그인으로 이동</button>
+    </section>
+
+    <section id="loginSection" class="hidden">
+        <h3>로그인</h3>
+        <input type="text" id="loginUsername" placeholder="username">
+        <input type="password" id="loginPassword" placeholder="password">
+        <button onclick="handleLogin()">로그인</button>
+        <button onclick="toggleForm(false)">회원가입으로 이동</button>
+    </section>
+</div>
+
+<div id="logoutGroup" class="hidden">
+    <button onclick="handleLogout()">로그아웃</button>
+</div>
+
+<section>
+    <h3>회원 목록 <button onclick="loadMembers()">조회</button></h3>
+    <ul id="memberList"></ul>
+</section>
+
+<script>
+    let state = { token: "", role: "", username: "" };
+
+    function resetInputs() {
+        const inputs = document.querySelectorAll("input");
+        inputs.forEach(input => input.value = "");
+        document.getElementById("role").value = "USER";
+    }
+
+    async function api(url, method = "GET", body = null) {
+        const opts = { method, headers: { "Content-Type": "application/json" } };
+        if (state.token) {
+            opts.headers["Authorization"] = "Bearer " + state.token;
+        }
+        if (body) {
+            opts.body = JSON.stringify(body);
+        }
+
+        const res = await fetch(url, opts);
+        if (!res.ok) {
+            return alert("실패: " + (await res.text()));
+        }
+
+        const type = res.headers.get("content-type");
+        return type && type.includes("json") ? res.json() : res.text();
+    }
+
+    function updateUI() {
+        const isLogin = !!state.token;
+        document.getElementById("welcomeMsg").textContent = isLogin ? `Hello, ${state.username}` : "Hello, Guest";
+        document.getElementById("authGroup").className = isLogin ? "hidden" : "";
+        document.getElementById("logoutGroup").className = isLogin ? "" : "hidden";
+        if (!isLogin) document.getElementById("memberList").innerHTML = "";
+    }
+
+    function toggleForm(isLogin) {
+        resetInputs();
+        document.getElementById("loginSection").className = isLogin ? "" : "hidden";
+        document.getElementById("signupSection").className = isLogin ? "hidden" : "";
+    }
+
+    async function handleSignup() {
+        const data = {
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value,
+            role: document.getElementById("role").value
+        };
+        await api("/signup", "POST", data);
+        alert("가입 완료! 이제 로그인해주세요.");
+        resetInputs();
+        toggleForm(true);
+    }
+
+    async function handleLogin() {
+        const data = {
+            username: document.getElementById("loginUsername").value,
+            password: document.getElementById("loginPassword").value
+        };
+        const token = await api("/login", "POST", data);
+        if (!token) {
+            return;
+        }
+
+        state.token = token;
+        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        state.role = payload.role;
+        state.username = payload.sub;
+
+        resetInputs();
+        updateUI();
+        loadMembers();
+    }
+
+    function handleLogout() {
+        state = { token: "", role: "", username: "" };
+        resetInputs();
+        updateUI();
+        toggleForm(false);
+    }
+
+    async function loadMembers() {
+        if (!state.token) {
+            return alert("로그인 필요");
+        }
+        const members = await api("/api/member");
+        const list = document.getElementById("memberList");
+        list.innerHTML = "";
+
+        members.forEach(m => {
+            const li = document.createElement("li");
+            li.textContent = `${m.username} (${m.role}) `;
+
+            if (state.role === "ADMIN" || m.username === state.username) {
+                const delBtn = document.createElement("button");
+                delBtn.textContent = "삭제";
+                delBtn.onclick = () => handleDelete(m.id, m.username);
+                li.appendChild(delBtn);
+            }
+            list.appendChild(li);
+        });
+    }
+
+    async function handleDelete(id, targetName) {
+        if (!confirm("정말 삭제하시겠습니까?")) {
+            return;
+        }
+        await api("/api/member/" + id, "DELETE");
+
+        if (targetName === state.username) {
+            alert("본인 계정이 삭제되었습니다.");
+            handleLogout();
+        } else {
+            loadMembers();
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+    <h1>Rest(ful)</h1>
+
+    <h2>회원 가입 / 수정</h2>
+    <input type="hidden" id="memberId">
+
+    <input type="text" id="username" placeholder="username">
+    <input type="text" id="password" placeholder="password">
+
+    <select id="role">
+        <option value="USER">USER</option>
+        <option value="MANAGER">MANAGER</option>
+        <option value="ADMIN">ADMIN</option>
+    </select>
+
+    <button onclick="saveMember();">저장</button>
+    <button onclick="restForm();">취소</button>
+
+    <hr>
+
+    <h2>회원 목록</h2>
+
+    <button onclick="getMembers();">전체 조회</button>
+    <ul id="memberList"></ul>
+
+<script>
+    const baseUrl = "/api/member";
+
+    function saveMember() {
+        const id = document.getElementById("memberId").value;
+
+        const member = {
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value,
+            role: document.getElementById("role").value
+        };
+
+        if (id) {
+            fetch(baseUrl + "/" + id, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(member)
+            }).then(res => res.json())
+                .then(data => {
+                    alert("수정 완료!");
+                    resetForm();
+                    getMembers();
+                })
+        } else {
+            fetch(baseUrl, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(member)
+            }).then(res => res.json())
+                .then(data => {
+                    alert("등록 완료!")
+                    resetForm();
+                    getMembers();
+                });
+        }
+    }
+
+    function getMembers() {
+        fetch(baseUrl).then(res=> res.json().then(data => {
+            const list = document.getElementById("memberList");
+            list.innerHTML = "";
+
+            data.forEach(member => {
+                const li = document.createElement("li");
+
+                li.innerHTML = `
+                ${member.id} | ${member.username} | ${member.role}
+                <button onclick="editMember(${member.id},'${member.username}', '${member.password}', '${member.role}')">수정</button>
+                <button onclick="deleteMember(${member.id})">삭제</button>
+                `;
+
+                list.appendChild(li)
+            })
+        }))
+    }
+
+
+    function editMember(id, username, password, role) {
+        document.getElementById("memberId").value=id;
+        document.getElementById("username").value=username;
+        document.getElementById("password").value=password;
+        document.getElementById("role").value=role;
+    }
+
+    function deleteMember(id) {
+        fetch(baseUrl + "/" + id, {
+            method: "DELETE"
+        })//.then(res => res.json())
+            .then(count => {
+                alert("삭제 성공!");
+                getMembers();
+                resetForm()
+            });
+    }
+    function resetForm(id, username, password, role) {
+        document.getElementById("memberId").value="";
+        document.getElementById("username").value="";
+        document.getElementById("password").value="";
+        document.getElementById("role").value="USER";
+    }
+
+</script>
+
+</body>
+</html>
