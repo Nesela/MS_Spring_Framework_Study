@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>WebFlux Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        #chat {
+            list-style: none;
+            padding: 0;
+        }
+
+        .message {
+            max-width: 60%;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 10px;
+            clear: both;
+        }
+
+        .mine {
+            background-color: #DCF8C6;
+            float: right;
+            text-align: right;
+        }
+
+        .other {
+            background-color: #F1F0F0;
+            float: left;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<h2>WebFlux 채팅</h2>
+
+<input id="messageInput" type="text" placeholder="메시지 입력"/>
+<button onclick="sendMessage()">전송</button>
+
+<ul id="chat"></ul>
+
+<script>
+    const socket = new WebSocket("ws://localhost:8787/chat");
+
+    const userId = crypto.randomUUID();
+
+    socket.onmessage = function (event) {
+        const message = JSON.parse(event.data);
+
+        const li = document.createElement("li");
+        li.classList.add("message");
+
+        if (message.userId === userId) {
+            li.classList.add("mine");
+        } else {
+            li.classList.add("other");
+        }
+
+        li.textContent = message.content;
+        document.getElementById("chat").appendChild(li);
+    };
+
+    function sendMessage() {
+        const input = document.getElementById("messageInput");
+
+        const message = {
+            userId: userId,
+            content: input.value
+        };
+
+        socket.send(JSON.stringify(message));
+        input.value = "";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>File Upload</title>
+</head>
+<body>
+<h2>파일 업로드</h2>
+<form id="uploadForm">
+    <input type="file" id="fileInput">
+    <button type="button" onclick="upload()">업로드</button>
+</form>
+
+<div id="result" style="margin-top: 20px; display: none;">
+    <p>결과: <span id="resName"></span></p>
+    <a id="resLink" target="_blank">다운로드</a>
+</div>
+
+<script>
+    async function upload() {
+        const fileInput = document.getElementById('fileInput');
+        if (!fileInput.files[0]) {
+            return alert("파일 선택!");
+        }
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        const response = await fetch('/api/files/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+
+            document.getElementById('resName').innerText = data.fileName;
+            document.getElementById('resLink').href = data.fileDownloadUri;
+            document.getElementById('result').style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>
